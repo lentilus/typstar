@@ -7,15 +7,9 @@ local math = helper.in_math
 local cap = helper.cap
 
 return {
-    snip('fa', 'forall ', {}, math),
-    snip('ex', 'exists ', {}, math),
-    snip('Sq', 'square', {}, math),
-
-    -- logical chunks
-    snip('fen', 'forall epsilon>>0 ', {}, math),
-    snip('fdn', 'forall delta>>0 ', {}, math),
-    snip('edn', 'exists delta>>0 ', {}, math),
-    snip('een', 'exists epsilon>>0 ', {}, math),
+    snip('fa', 'AA ', {}, math),
+    snip('ex', 'EE ', {}, math),
+    snip('ni', 'in.not ', {}, math),
 
     -- boolean logic
     snip('and', 'and ', {}, math),
@@ -34,15 +28,6 @@ return {
     snip('ne', '!= ', {}, math),
     snip('ge', '>>= ', {}, math),
 
-    -- operators
-    snip('mak', 'plus.minus ', {}, math),
-    snip('oak', 'plus.o ', {}, math),
-    snip('bak', 'plus.square ', {}, math),
-    snip('osk', 'minus.o ', {}, math),
-    snip('bsk', 'minus.square ', {}, math),
-    snip('xx', 'times ', {}, math),
-    snip('oxx', 'times.o ', {}, math),
-    snip('bxx', 'times.square ', {}, math),
     snip('ff', '(<>) / (<>) <>', { i(1, 'a'), i(2, 'b'), i(3) }, math),
 
     -- subscript/superscript
@@ -56,32 +41,21 @@ return {
     snip('kk', '^(<>) ', { i(1, 'n') }, math, 500, { wordTrig = false }),
 
     -- sets
-    -- 'st' to '{<>}' in ./visual.lua
-    snip('set', '{<> mid(|) <>}', { i(1), i(2) }, math),
-    snip('es', 'emptyset ', {}, math),
-    snip('ses', '{emptyset} ', {}, math),
+    -- 'st' to '{<>} in ./visual.lua
+    snip('set', '{<> | <>}', { i(1), i(2) }, math),
+    snip('es', 'emptyset ', {}, math, 900),
     snip('sp', 'supset ', {}, math),
     snip('sb', 'subset ', {}, math),
     snip('sep', 'supset.eq ', {}, math),
     snip('seb', 'subset.eq ', {}, math),
-    snip('nn', 'inter ', {}, math),
-    snip('uu', 'union ', {}, math),
-    snip('bnn', 'inter.big ', {}, math),
-    snip('buu', 'union.big ', {}, math),
-    snip('swo', 'without ', {}, math),
-    snip('ni', 'in.not ', {}, math),
 
     -- misc
     snip('to', '->> ', {}, math),
     snip('mt', '|->> ', {}, math),
-    snip('cp', 'compose ', {}, math),
-    snip('iso', 'tilde.equiv ', {}, math),
-    snip('nab', 'nabla ', {}, math),
-    snip('ep', 'exp(<>) ', { i(1, '1') }, math),
-    snip('ccs', 'cases(\n\t<>,\n)', { i(1, '1') }, math),
-    snip('([A-Za-z])o([A-Za-z0-9]) ', '<>(<>) ', { cap(1), cap(2) }, math, 100, {
-        maxTrigLength = 4,
-        blacklist = { 'bot ', 'cos ', 'cot ', 'dot ', 'log ', 'mod ', 'not ', 'top ', 'won ', 'xor ' },
+    snip('cc', 'cases(\n\t<>\n)\\', { i(1, '1') }, math),
+    snip('([A-Za-z])o([A-Za-z0-9])', '<>(<>) ', { cap(1), cap(2) }, math, 100, {
+        maxTrigLength = 3,
+        blacklist = { 'bot', 'cos', 'col', 'com', 'con', 'dol', 'dot', 'log', 'loz', 'mod', 'top', 'won', 'xor' },
     }),
     snip('(K|M|N|Q|R|S|Z)([\\dn]) ', '<><>^<> ', { cap(1), cap(1), cap(2) }, math),
 
@@ -119,4 +93,7 @@ return {
         nil,
         { maxTrigLength = 25 }
     ),
+
+    -- semicolon as auto-brackets
+    snip(';(.*?);', '(<>)', {cap(1)}, math, 500, { wordTrig = false }),
 }
