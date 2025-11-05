@@ -15,15 +15,15 @@ local ts_string_query = ts.query.parse('typst', '(string) @string')
 
 utils.generate_bool_set(cfg.exclude, exclude_triggers_set)
 vim.api.nvim_create_autocmd('TextChangedI', {
-    callback = function() last_keystroke_time = vim.loop.now() end,
+    callback = function() last_keystroke_time = vim.uv.now() end,
 })
 
 M.in_math = function()
     local cursor = utils.get_cursor_pos()
-    return utils.cursor_within_treesitter_query(ts_math_query, 0, cursor)
-        and not utils.cursor_within_treesitter_query(ts_string_query, 0, cursor)
+    return utils.cursor_within_treesitter_query(ts_math_query, 0, 0, cursor)
+        and not utils.cursor_within_treesitter_query(ts_string_query, 0, 0, cursor)
 end
-M.in_markup = function() return utils.cursor_within_treesitter_query(ts_markup_query, 2) end
+M.in_markup = function() return utils.cursor_within_treesitter_query(ts_markup_query, 1, 2) end
 M.not_in_math = function() return not M.in_math() end
 M.not_in_markup = function() return not M.in_markup() end
 M.snippets_toggle = true
@@ -106,25 +106,25 @@ function M.engine(trigger, opts)
         if not M.snippets_toggle or not condition() then return nil end
         local first_idx = 1
         if max_length ~= nil then
-            first_idx = #line_full - max_length -- include additional char for wordtrig
-            if first_idx < 0 then
-                if is_fixed_length then
+            -- include additional char for wordtrig
+            first_idx = #line_full - max_length
+            if first_idx < 1 then
+                if is_fixed_length and first_idx < 0 then
                     return nil
                 else
                     first_idx = 1
                 end
             end
-            if first_idx > 0 then
-                if string.byte(line_full, first_idx) > 127 then return nil end
-            end
         end
+        if line_full:byte(first_idx) > 127 then first_idx = 1 end -- avoid splitting bytes within unicode characters
         local line = line_full:sub(first_idx)
         local whole, captures = base_engine(line, trig)
         if whole == nil then return nil end
 
         -- custom word trig
         local from = #line - #whole + 1
-        if opts.wordTrig and from ~= 1 and string.match(string.sub(line, from - 1, from - 1), '[%w.]') ~= nil then
+        local first_letter = line:sub(from - 1, from - 1)
+        if opts.wordTrig and from ~= 1 and (first_letter:byte(1) > 127 or first_letter:match('[%w._]') ~= nil) then
             return nil
         end
 
@@ -172,7 +172,7 @@ function M.setup()
             vim.api.nvim_create_autocmd('User', {
                 pattern = 'LuasnipPreExpand',
                 callback = function()
-                    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<C-g>u', true, false, true), 'n', false)
+                    vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes('<C-g>u', true, false, true), 'i', false)
                 end,
             })
         end

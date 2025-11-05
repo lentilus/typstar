@@ -16,32 +16,33 @@ local greek_letters_map = {
     ['c'] = 'chi',
     ['d'] = 'delta',
     ['e'] = 'epsilon',
-    ['f'] = 'phi',
+    ['f'] = 'phi', -- sound
     ['g'] = 'gamma',
-    ['h'] = 'eta',
+    ['h'] = 'eta', -- look
     ['i'] = 'iota',
-    ['j'] = 'theta',
     ['k'] = 'kappa',
     ['l'] = 'lambda',
     ['m'] = 'mu',
     ['n'] = 'nu',
-    ['o'] = 'omega',
+    ['o'] = 'omicron',
     ['p'] = 'psi',
-    ['q'] = 'eta',
+    ['q'] = 'theta', -- look?
     ['r'] = 'rho',
     ['s'] = 'sigma',
     ['t'] = 'tau',
-    ['v'] = 'nu',
-    ['w'] = 'omega',
+    ['u'] = 'upsilon',
+    ['v'] = 'nu', -- look
+    ['w'] = 'omega', -- look
     ['x'] = 'xi',
-    ['y'] = 'upsilon',
+    ['y'] = 'upsilon', -- look
     ['z'] = 'zeta',
 }
+
 local greek_keys = {}
 local greek_letters_set = {}
 local common_indices = { '\\d+', '[i-n]' }
--- buitins and caligraphic letters from github.com/lentilus/readable-typst
-local index_conflicts = { 'Im', 'in', 'ln', 'pi', 'xi', 'Ii', 'Jj', 'Kk', 'Ll', 'Mm', 'Nn' }
+-- builtins and calligraphic letters from github.com/lentilus/typst-scribe
+local index_conflicts = { 'Im', 'in', 'ln', 'Pi', 'pi', 'Xi', 'xi', 'Ii', 'Jj', 'Kk', 'Ll', 'Mm', 'Nn' }
 local index_conflicts_set = {}
 local punctuation_prepend_space = { ',', ';' }
 local punctuation_prepend_space_set = {}
@@ -128,8 +129,9 @@ return {
     ),
 
     -- series of numbered letters
+    snip('ot(\\w) ', '1, 2, ..., <> ', { cap(1) }, math, 800), -- 1, 2, ..., n
     snip('(' .. trigger_index_pre .. ') ot ', '<>_1, <>_2, ... ', { cap(1), cap(1) }, math), -- a_1, a_2, ...
-    snip('(' .. trigger_index_pre .. ') ot(\\w+) ', '<> ', { d(1, get_series) }, math, 1000, { maxTrigLength = 13 }), -- a_1, a_2, ... a_j or a_1, a_2, a_2, a_3, a_4, a_5
+    snip('(' .. trigger_index_pre .. ') ot(\\w+) ', '<> ', { d(1, get_series) }, math, nil, { maxTrigLength = 13 }), -- a_1, a_2, ... a_j or a_1, a_2, a_2, a_3, a_4, a_5
 
     -- misc
     snip('(' .. trigger_index_pre .. ')bl', 'B_<> (<>) ', { cap(1), i(1, 'x_0') }, math, 100),
